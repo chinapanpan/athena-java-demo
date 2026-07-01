@@ -1,0 +1,24 @@
+# Maven
+target/
+dependency-reduced-pom.xml
+
+# Athena JDBC 驱动 uber jar（40MB，通过 scripts/install-driver.sh 下载，不入库）
+libs/*.jar
+
+# 生成的样本数据（通过 scripts/gen_data.py 生成）
+data/
+
+# Python venv
+.venv/
+__pycache__/
+*.pyc
+
+# 规划文件（工作过程产物，不入库）
+task_plan.md
+findings.md
+progress.md
+
+# IDE
+.idea/
+*.iml
+.vscode/

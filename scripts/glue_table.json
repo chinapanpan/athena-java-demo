@@ -1,0 +1,28 @@
+{
+  "Name": "transactions",
+  "Description": "Synthetic e-commerce transactions stored as Parquet on S3",
+  "TableType": "EXTERNAL_TABLE",
+  "Parameters": {
+    "classification": "parquet",
+    "EXTERNAL": "TRUE"
+  },
+  "StorageDescriptor": {
+    "Columns": [
+      {"Name": "order_id", "Type": "string"},
+      {"Name": "user_id", "Type": "bigint"},
+      {"Name": "category", "Type": "string"},
+      {"Name": "country", "Type": "string"},
+      {"Name": "amount", "Type": "double"},
+      {"Name": "quantity", "Type": "int"},
+      {"Name": "is_member", "Type": "boolean"},
+      {"Name": "created_at", "Type": "timestamp"}
+    ],
+    "Location": "s3://your-data-bucket/athena-java-demo/transactions/",
+    "InputFormat": "org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat",
+    "OutputFormat": "org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat",
+    "SerdeInfo": {
+      "SerializationLibrary": "org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe",
+      "Parameters": {"serialization.format": "1"}
+    }
+  }
+}

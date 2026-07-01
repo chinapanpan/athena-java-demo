@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>blog.chrisai</groupId>
+    <artifactId>athena-java-demo</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <name>Athena JDBC Java Demo</name>
+    <description>通过 JDBC + AWS Athena 3.x 驱动查询 Glue 表（S3 Parquet 数据）的 JDK 21 示例</description>
+
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <athena.jdbc.version>3.8.0</athena.jdbc.version>
+        <exec.mainClass>blog.chrisai.athena.AthenaJdbcDemo</exec.mainClass>
+    </properties>
+
+    <dependencies>
+        <!--
+          AWS Athena JDBC 3.x 客户端驱动（uber jar，含全部依赖）。
+          该 jar 从 AWS 官方下载后通过 `mvn install:install-file` 安装到本地仓库。
+          详见 README 的“环境准备”章节。
+          驱动类：com.amazon.athena.jdbc.AthenaDriver
+        -->
+        <dependency>
+            <groupId>com.amazon.athena.jdbc</groupId>
+            <artifactId>athena-jdbc</artifactId>
+            <version>${athena.jdbc.version}</version>
+        </dependency>
+
+        <!-- SLF4J 简单实现，让驱动的日志有输出目的地（避免 NOP 警告） -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+            <version>2.0.13</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>athena-java-demo</finalName>
+        <plugins>
+            <!-- 编译为 Java 21 字节码 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+            </plugin>
+
+            <!-- 生成可直接运行的 fat jar（java -jar target/athena-java-demo.jar） -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.6.0</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals><goal>shade</goal></goals>
+                        <configuration>
+                            <transformers>
+                                <transformer
+                                    implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>${exec.mainClass}</mainClass>
+                                </transformer>
+                                <!-- 合并 META-INF/services，保证 JDBC 驱动可被 SPI 发现 -->
+                                <transformer
+                                    implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                            </transformers>
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- 支持 mvn exec:java 直接运行 -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.3.0</version>
+                <configuration>
+                    <mainClass>${exec.mainClass}</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
